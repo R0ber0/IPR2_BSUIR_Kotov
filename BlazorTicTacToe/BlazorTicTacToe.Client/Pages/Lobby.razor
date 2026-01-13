@@ -1,0 +1,76 @@
+﻿@page "/"
+@rendermode @(new InteractiveWebAssemblyRenderMode(false))
+
+<div class="centered-page">
+    <h3>Крестики нолики</h3>
+
+    @if (_currentRoom is null)
+    {
+        <div class="input-group">
+            <input @bind="_playerName" placeholder="Никнейм" />
+            <input @bind="_currentRoomName" placeholder="Номер комнаты" />
+            <button @onclick="CreateRoom">Создать лобби</button>
+        </div>
+
+        <h3>Список лобби:</h3>
+        <ul class="room-list">
+            @foreach (var r in _rooms)
+            {
+                <li>
+                    @r.RoomName
+                    <span>
+                        <button @onclick="() => JoinRoom(r.RoomId)">Присоедениться к лобби</button>
+                    </span>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <CascadingValue Value="_hubConnection">
+            <Room CurrentRoom="_currentRoom" />
+        </CascadingValue>
+    }
+</div>
+
+<style>
+    .centered-page {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 20px;
+        width: 300px;
+    }
+
+    .input-group input,
+    .input-group button {
+        padding: 10px;
+        font-size: 1em;
+    }
+
+    .room-list {
+        list-style: none;
+        padding: 0;
+        width: 300px;
+    }
+
+    .room-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        border: 1px solid #ccc;
+        margin-bottom: 10px;
+        border-radius: 5px;
+    }
+</style>

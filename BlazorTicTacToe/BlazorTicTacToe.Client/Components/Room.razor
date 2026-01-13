@@ -1,0 +1,65 @@
+﻿<h3>Комната: </h3>
+
+
+@if (CurrentRoom is not null)
+{
+    <h3>@CurrentRoom.RoomName</h3>
+    if (CurrentRoom.Players.Count < 2)
+    {
+        <h4>Ожидание второго игрока.</h4>
+    }
+
+    if (!CurrentRoom.Game.GameStarted && CurrentRoom.Game.PlayerXId != myPlayerId && CurrentRoom.Players.Count == 2)
+    {
+        <h4>Ожидание второго игрока.</h4>
+    }
+
+    if (CurrentRoom.Game.GameOver && !CurrentRoom.Game.IsDraw)
+    {
+        <h4>Конец игры! Победитель: @CurrentRoom.Game.Winner</h4>
+    }
+
+    if (CurrentRoom.Game.IsDraw)
+    {
+        <h4>Draw!</h4>
+    }
+
+    if ((!CurrentRoom.Game.GameStarted || CurrentRoom.Game.GameOver) && CurrentRoom.Game.PlayerXId == myPlayerId && CurrentRoom.Players.Count == 2)
+    {
+        <button @onclick="StartGame">Начать игру</button>
+    }
+
+
+    if (CurrentRoom.Game.GameStarted)
+    {
+        <h4>Сейчас ходит: @CurrentRoom.Game.CurrentPlayerSymbol </h4>
+
+        <table>
+            @for (int row = 0; row < 5; row++)
+            {
+                <tr>
+                    @for (int col = 0; col < 5; col++)
+                    {
+                        var r = row;
+                        var c = col;
+                        <td @onclick="() => MakeMove(r, c)" style="width: 60px;
+                                                                            height: 60px;
+                                                                            border: 1px solid #000;
+                                                                            text-align: center;
+                                                                            vertical-align: middle;
+                                                                            font-size: 24px;
+                                                                            cursor: pointer;">
+                            @CurrentRoom.Game.Board[r][c]
+                        </td>
+                    }
+                </tr>
+            }
+        </table>
+    }
+
+
+    @if (!IsMyTurn() && !CurrentRoom.Game.GameOver)
+    {
+        <p>Ожидайте хода противника</p>
+    }
+}
